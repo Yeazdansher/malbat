@@ -8,7 +8,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'person-photos',
   'person-photos',
-  true,
+  false,
   2097152,
   array['image/jpeg', 'image/png', 'image/webp']
 )
@@ -27,14 +27,6 @@ using (
   bucket_id = 'person-photos'
   and public.is_family_member(((storage.foldername(name))[1])::uuid)
 );
-
--- Public read also needed for next/image / <img> without auth headers on public URLs.
-drop policy if exists "person_photos_public_read" on storage.objects;
-create policy "person_photos_public_read"
-on storage.objects
-for select
-to public
-using (bucket_id = 'person-photos');
 
 drop policy if exists "person_photos_editor_insert" on storage.objects;
 create policy "person_photos_editor_insert"

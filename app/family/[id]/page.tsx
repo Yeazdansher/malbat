@@ -12,6 +12,7 @@ import { getCurrentProfile } from "@/lib/profile";
 import { getTranslator } from "@/lib/i18n/server";
 import { findMissingSiblingParentLinks } from "@/lib/sibling-parent-sync";
 import { createClient } from "@/lib/supabase/server";
+import { createPrivateImageUrl } from "@/lib/storage/private-image-url";
 
 type PageProps = {
   params: Promise<{
@@ -114,6 +115,17 @@ export default async function FamilyPage({
     );
   }
 
+  const peopleWithPrivatePhotos = await Promise.all(
+    (persons ?? []).map(async (person) => ({
+      ...person,
+      photo_url: await createPrivateImageUrl(
+        supabase,
+        "person-photos",
+        person.photo_url
+      ),
+    }))
+  );
+
   const planUsage = await getFamilyPlanUsage(id);
   const locked =
     family.plan_locked || planUsage?.planLocked === true;
@@ -206,7 +218,7 @@ export default async function FamilyPage({
                   })
                 : null
             }
-            persons={persons ?? []}
+            persons={peopleWithPrivatePhotos}
             relationships={relationships ?? []}
             layoutOverrides={Object.fromEntries(
               (layoutOverrideRows ?? []).map((row) => [

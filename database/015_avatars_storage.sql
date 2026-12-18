@@ -5,7 +5,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'avatars',
   'avatars',
-  true,
+  false,
   2097152,
   array['image/jpeg', 'image/png', 'image/webp']
 )
@@ -15,12 +15,15 @@ set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
-drop policy if exists "avatars_public_read" on storage.objects;
-create policy "avatars_public_read"
+drop policy if exists "avatars_owner_read" on storage.objects;
+create policy "avatars_owner_read"
 on storage.objects
 for select
-to public
-using (bucket_id = 'avatars');
+to authenticated
+using (
+  bucket_id = 'avatars'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
 
 drop policy if exists "avatars_owner_insert" on storage.objects;
 create policy "avatars_owner_insert"

@@ -314,11 +314,7 @@ export async function uploadPersonPhoto(
     );
   }
 
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from("person-photos").getPublicUrl(path);
-
-  const photoUrl = `${publicUrl}?v=${Date.now()}`;
+  const photoUrl = path;
 
   const { error: updateError } = await supabase
     .from("persons")

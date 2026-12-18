@@ -10,6 +10,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getTranslator } from "@/lib/i18n/server";
 import { getCurrentProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
+import { createPrivateImageUrl } from "@/lib/storage/private-image-url";
 
 type PageProps = {
   params: Promise<{
@@ -77,7 +78,7 @@ export default async function FamilyPhotosPage({ params }: PageProps) {
 
   const { data: photoRows, error: photosError } = await supabase
     .from("family_memory_photos")
-    .select("id, url, caption, taken_at, created_at")
+    .select("id, url, storage_path, caption, taken_at, created_at")
     .eq("family_id", familyId)
     .order("created_at", { ascending: false });
 
@@ -85,7 +86,21 @@ export default async function FamilyPhotosPage({ params }: PageProps) {
     console.error("family photos load:", photosError);
   }
 
-  const photos = ((photoRows as PhotoRow[] | null) ?? [])
+  const signedPhotos = await Promise.all(
+    ((photoRows as (PhotoRow & { storage_path: string })[] | null) ?? []).map(
+      async (photo) => ({
+        ...photo,
+        url:
+          (await createPrivateImageUrl(
+            supabase,
+            "family-memories",
+            photo.storage_path || photo.url
+          )) ?? "",
+      })
+    )
+  );
+  const photos = signedPhotos
+    .filter((photo) => photo.url)
     .slice()
     .sort((a, b) => {
       if (a.taken_at && b.taken_at) {

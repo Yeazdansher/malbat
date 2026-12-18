@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createPrivateImageUrl } from "@/lib/storage/private-image-url";
 import type { LayoutOverrideMap } from "@/lib/layout-overrides";
 
 export type FamilyTreeSnapshot = {
@@ -101,7 +102,16 @@ export async function loadFamilyTreeSnapshot(
     data: {
       familyId: family.id,
       familyName: family.name,
-      persons: persons ?? [],
+      persons: await Promise.all(
+        (persons ?? []).map(async (person) => ({
+          ...person,
+          photo_url: await createPrivateImageUrl(
+            supabase,
+            "person-photos",
+            person.photo_url
+          ),
+        }))
+      ),
       relationships: relationships ?? [],
       layoutOverrides: Object.fromEntries(
         (layoutOverrideRows ?? []).map((row) => [

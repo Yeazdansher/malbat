@@ -114,17 +114,13 @@ export async function uploadFamilyPhotos(familyId: string, formData: FormData) {
       continue;
     }
 
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from(MEMORIES_BUCKET).getPublicUrl(storagePath);
-
     const { error: insertError } = await supabase
       .from("family_memory_photos")
       .insert({
         id: photoId,
         family_id: familyId,
         storage_path: storagePath,
-        url: `${publicUrl}?v=${Date.now()}`,
+        url: storagePath,
         caption: caption || null,
         taken_at: takenAt,
         uploaded_by: user.id,

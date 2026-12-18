@@ -31,7 +31,7 @@ MALBAT nutzt Supabase (Auth + PostgreSQL) mit Row Level Security.
 
 ## Migrationen
 
-Im Supabase SQL Editor **streng nacheinander** ausführen:
+Im Supabase SQL Editor **streng nacheinander** ausführen. Für bestehende Installationen mit bereits ausgeführten Migrationen `023_private_image_storage.sql` als neue Migration anwenden. Sie stellt bestehende Bild-Buckets auf privat um und entfernt öffentlichen Lesezugriff; bestehende Bild-URLs werden danach von der Anwendung als kurzlebige signierte URLs ausgegeben.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -48,9 +48,20 @@ Im Supabase SQL Editor **streng nacheinander** ausführen:
 | `011_downgrade_to_free.sql` | Free-Wechsel und Baumsperren |
 | `012_update_family_details.sql` | RPC zum Speichern von Baumdetails |
 | `013_editor_can_invite.sql` | Bearbeiter dürfen Einladungen erstellen |
+| `015_avatars_storage.sql` | Avatar-Storage |
+| `016_person_photos.sql` | Personenfotos |
+| `017_family_layout_overrides.sql` | Manuelle Baumpositionen |
+| `018_profile_notifications.sql` | Benachrichtigungseinstellung |
+| `019_profile_theme.sql` | Theme-Einstellung |
+| `020_family_memories.sql` | Familienfotos / Timeline |
+| `021_family_photos_timeline.sql` | Timeline-Erweiterung |
+| `022_family_photos_10mb.sql` | Upload-Limit für Familienfotos |
+| `023_private_image_storage.sql` | Private Buckets und Mitglieds-/Besitzerzugriff |
 
 ## Sicherheitshinweise
 
 - `010_full_data_reset.sql` niemals in Produktion mit echten Nutzern ausführen.
 - Nach dem Go-Live nur noch vorwärts gerichtete Migrationen (`013+`) ergänzen.
 - Auth-Redirects in Supabase auf die jeweilige Site-URL beschränken.
+- Bild-Buckets (`avatars`, `person-photos`, `family-memories`) sind privat. Nach Migration `023` nur noch kurzlebige signierte URLs über die App verwenden; keine `getPublicUrl()`-Links ausgeben.
+- Signierte Bild-URLs sind zeitlich begrenzte Zugriffstokens. URLs nicht dauerhaft in öffentlichen Logs, E-Mails oder externen Seiten speichern.

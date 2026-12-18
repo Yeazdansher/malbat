@@ -64,11 +64,7 @@ export async function uploadAvatar(formData: FormData) {
     );
   }
 
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from("avatars").getPublicUrl(path);
-
-  const avatarUrl = `${publicUrl}?v=${Date.now()}`;
+  const avatarUrl = path;
 
   const { error: profileError } = await supabase
     .from("profiles")

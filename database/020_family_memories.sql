@@ -57,7 +57,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'family-memories',
   'family-memories',
-  true,
+  false,
   10485760,
   array['image/jpeg', 'image/png', 'image/webp']
 )
@@ -76,13 +76,6 @@ using (
   bucket_id = 'family-memories'
   and public.is_family_member(((storage.foldername(name))[1])::uuid)
 );
-
-drop policy if exists "family_memories_public_read" on storage.objects;
-create policy "family_memories_public_read"
-on storage.objects
-for select
-to public
-using (bucket_id = 'family-memories');
 
 drop policy if exists "family_memories_editor_insert" on storage.objects;
 create policy "family_memories_editor_insert"

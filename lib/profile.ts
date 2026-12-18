@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createPrivateImageUrl } from "@/lib/storage/private-image-url";
 
 export async function getCurrentProfile() {
   const supabase = await createClient();
@@ -21,5 +22,12 @@ export async function getCurrentProfile() {
     return null;
   }
 
-  return profile;
+  return {
+    ...profile,
+    avatar_url: await createPrivateImageUrl(
+      supabase,
+      "avatars",
+      profile.avatar_url
+    ),
+  };
 }
