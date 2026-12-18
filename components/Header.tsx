@@ -48,13 +48,35 @@ export default async function Header({
           {backHref && backLabel && (
             <Link
               href={backHref}
-              className={
+              title={backLabel}
+              aria-label={backLabel}
+              className={`group inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 sm:px-3.5 ${
                 glass
-                  ? "shrink-0 text-white/80 hover:text-white hover:underline"
-                  : "shrink-0 text-green-700 hover:underline"
-              }
+                  ? "border-white/20 bg-white/10 text-white/90 hover:bg-white/20"
+                  : "border-[var(--border)] bg-[var(--page-bg)] text-[var(--foreground)] hover:border-green-300 hover:bg-green-50 dark:hover:bg-[#1c2a23]"
+              }`}
             >
-              ← {backLabel}
+              <span
+                className={`flex size-7 items-center justify-center rounded-full transition-colors ${
+                  glass
+                    ? "bg-white/10 text-white group-hover:bg-white/20"
+                    : "bg-green-100 text-green-700 group-hover:bg-green-200 dark:bg-green-900/40 dark:text-green-300 dark:group-hover:bg-green-900/70"
+                }`}
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="size-4"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12.5 4.5 7 10l5.5 5.5M7.5 10H16" />
+                </svg>
+              </span>
+              <span className="hidden sm:inline">{backLabel}</span>
             </Link>
           )}
 
