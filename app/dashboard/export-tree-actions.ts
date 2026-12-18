@@ -102,16 +102,10 @@ export async function loadFamilyTreeSnapshot(
     data: {
       familyId: family.id,
       familyName: family.name,
-      persons: await Promise.all(
-        (persons ?? []).map(async (person) => ({
-          ...person,
-          photo_url: await createPrivateImageUrl(
-            supabase,
-            "person-photos",
-            person.photo_url
-          ),
-        }))
-      ),
+      persons: (persons ?? []).map((person) => ({
+        ...person,
+        photo_url: createPrivateImageUrl("person-photos", person.photo_url),
+      })),
       relationships: relationships ?? [],
       layoutOverrides: Object.fromEntries(
         (layoutOverrideRows ?? []).map((row) => [

@@ -86,19 +86,16 @@ export default async function FamilyPhotosPage({ params }: PageProps) {
     console.error("family photos load:", photosError);
   }
 
-  const signedPhotos = await Promise.all(
-    ((photoRows as (PhotoRow & { storage_path: string })[] | null) ?? []).map(
-      async (photo) => ({
-        ...photo,
-        url:
-          (await createPrivateImageUrl(
-            supabase,
-            "family-memories",
-            photo.storage_path || photo.url
-          )) ?? "",
-      })
-    )
-  );
+  const signedPhotos = (
+    (photoRows as (PhotoRow & { storage_path: string })[] | null) ?? []
+  ).map((photo) => ({
+    ...photo,
+    url:
+      createPrivateImageUrl(
+        "family-memories",
+        photo.storage_path || photo.url
+      ) ?? "",
+  }));
   const photos = signedPhotos
     .filter((photo) => photo.url)
     .slice()

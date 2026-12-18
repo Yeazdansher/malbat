@@ -1,15 +1,12 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 type PrivateImageBucket = "avatars" | "person-photos" | "family-memories";
 
-/** Resolve a stored object path (or legacy Supabase public URL) to a short-lived URL. */
-export async function createPrivateImageUrl(
-  client: SupabaseClient,
+/** Return a same-origin URL whose route checks the current session on every request. */
+export function createPrivateImageUrl(
   bucket: PrivateImageBucket,
-  storedValue: string | null | undefined,
-  expiresIn = 60 * 60
-): Promise<string | null> {
+  storedValue: string | null | undefined
+): string | null {
   if (!storedValue) return null;
 
   let path = storedValue;
@@ -27,16 +24,15 @@ export async function createPrivateImageUrl(
     }
   }
 
-  if (!path || path.startsWith("/") || path.split("/").some((part) => part === "..")) {
+  const segments = path.split("/");
+  if (
+    !path ||
+    path.startsWith("/") ||
+    segments.some((segment) => !segment || segment === "." || segment === "..")
+  ) {
     return null;
   }
 
-  const { data, error } = await client.storage
-    .from(bucket)
-    .createSignedUrl(path, expiresIn);
-  if (error) {
-    console.error(`createPrivateImageUrl (${bucket}):`, error);
-    return null;
-  }
-  return data.signedUrl;
+  const params = new URLSearchParams({ bucket, path });
+  return `/api/private-image?${params.toString()}`;
 }

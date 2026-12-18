@@ -115,16 +115,10 @@ export default async function FamilyPage({
     );
   }
 
-  const peopleWithPrivatePhotos = await Promise.all(
-    (persons ?? []).map(async (person) => ({
+  const peopleWithPrivatePhotos = (persons ?? []).map((person) => ({
       ...person,
-      photo_url: await createPrivateImageUrl(
-        supabase,
-        "person-photos",
-        person.photo_url
-      ),
-    }))
-  );
+      photo_url: createPrivateImageUrl("person-photos", person.photo_url),
+    }));
 
   const planUsage = await getFamilyPlanUsage(id);
   const locked =

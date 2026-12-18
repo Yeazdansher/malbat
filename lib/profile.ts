@@ -24,10 +24,6 @@ export async function getCurrentProfile() {
 
   return {
     ...profile,
-    avatar_url: await createPrivateImageUrl(
-      supabase,
-      "avatars",
-      profile.avatar_url
-    ),
+    avatar_url: createPrivateImageUrl("avatars", profile.avatar_url),
   };
 }
