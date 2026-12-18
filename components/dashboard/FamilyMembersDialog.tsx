@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import {
   changeFamilyMemberRole,
@@ -17,12 +18,19 @@ type Props = {
   familyName: string;
 };
 
+const subscribeToPortalTarget = () => () => {};
+
 export default function FamilyMembersDialog({
   onClose,
   familyId,
   familyName,
 }: Props) {
   const t = useTranslations("familyMembers");
+  const portalTarget = useSyncExternalStore(
+    subscribeToPortalTarget,
+    () => document.body,
+    () => null
+  );
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyUserId, setBusyUserId] = useState("");
@@ -118,14 +126,14 @@ export default function FamilyMembersDialog({
     }
   }
 
-  return (
+  const dialog = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="family-members-title"
     >
-      <div className="w-full max-w-2xl rounded-2xl bg-white p-8 shadow-xl">
+      <div className="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white p-8 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -149,7 +157,7 @@ export default function FamilyMembersDialog({
         {loading ? (
           <p className="mt-8 text-gray-600">{t("loading")}</p>
         ) : (
-          <div className="mt-6 max-h-[60vh] space-y-3 overflow-y-auto">
+          <div className="mt-6 min-h-0 flex-1 space-y-3 overflow-y-auto">
             {members.map((member) => {
               const isOwner = member.member_role === "owner";
               const busy = busyUserId === member.user_id;
@@ -222,4 +230,6 @@ export default function FamilyMembersDialog({
       </div>
     </div>
   );
+
+  return portalTarget ? createPortal(dialog, portalTarget) : null;
 }
