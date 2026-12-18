@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import { createFamilyInvitation } from "@/app/dashboard/actions";
 import { useI18n, useTranslations } from "@/lib/i18n/client";
@@ -13,6 +14,8 @@ type Props = {
   familyName: string;
 };
 
+const subscribeToPortalTarget = () => () => {};
+
 export default function InviteFamilyDialog({
   open,
   onClose,
@@ -21,6 +24,11 @@ export default function InviteFamilyDialog({
 }: Props) {
   const t = useTranslations("familyInvite");
   const { locale } = useI18n();
+  const portalTarget = useSyncExternalStore(
+    subscribeToPortalTarget,
+    () => document.body,
+    () => null
+  );
   const [role, setRole] = useState<InvitationRole>("viewer");
   const [link, setLink] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -28,7 +36,7 @@ export default function InviteFamilyDialog({
   const [creating, setCreating] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  if (!open) {
+  if (!open || !portalTarget) {
     return null;
   }
 
@@ -72,14 +80,14 @@ export default function InviteFamilyDialog({
     }
   }
 
-  return (
+  const dialog = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="invite-family-title"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-8 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -177,4 +185,6 @@ export default function InviteFamilyDialog({
       </div>
     </div>
   );
+
+  return createPortal(dialog, portalTarget);
 }
